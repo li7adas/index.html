@@ -3,501 +3,620 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Premium File Access</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Exclusive Access | Unlock File</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #07070b;
+      --card: rgba(20, 20, 28, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --primary: #7c5cff;
+      --primary-2: #00d4ff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
       font-family: 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
-      color: #f8fafc;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 92, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(0, 212, 255, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 18px 14px;
+      padding: 20px 14px 48px;
     }
 
     .container {
       width: 100%;
-      max-width: 430px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .header {
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .profile-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      margin-bottom: 14px;
     }
 
     .badge {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 99px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.18);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      color: #c4b5fd;
     }
 
-    .title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #ffffff;
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #86efac;
+      font-weight: 500;
     }
 
-    /* Preview Box */
-    .preview-card {
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .preview-box {
       position: relative;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #0f1017;
+      aspect-ratio: 4 / 3;
       margin-bottom: 16px;
-      user-select: none;
     }
 
-    .preview-img {
+    .preview-box img {
       width: 100%;
-      height: 230px;
+      height: 100%;
       object-fit: cover;
-      display: block;
-      transition: filter 0.5s ease, transform 0.5s ease;
+      filter: blur(36px) saturate(1.2);
+      transform: scale(1.18);
+      transition: filter 0.6s ease, transform 0.6s ease;
     }
 
-    .blurred {
-      filter: blur(26px) brightness(0.65);
-      transform: scale(1.15);
-      pointer-events: none;
+    .preview-box.unlocked img {
+      filter: blur(0px);
+      transform: scale(1);
     }
 
-    .lock-overlay {
+    .preview-overlay {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(7, 7, 11, 0.42);
       text-align: center;
       padding: 16px;
-      background: rgba(2, 6, 23, 0.35);
       transition: opacity 0.4s ease;
+    }
+
+    .preview-box.unlocked .preview-overlay {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .lock-icon {
       width: 52px;
       height: 52px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .locked-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .item-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 10px;
-      backdrop-filter: blur(8px);
-    }
-
-    .lock-overlay h3 {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .lock-overlay p {
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-
-    /* Info Rows (WhatsApp Number & Group Link) */
-    .info-box {
-      background: rgba(30, 41, 59, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
       justify-content: space-between;
-      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       gap: 10px;
     }
 
-    .info-label {
-      font-size: 11px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      font-weight: 600;
-      margin-bottom: 3px;
+    .item-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
 
-    .info-value {
+    .item-value {
       font-size: 14px;
-      font-weight: 700;
-      color: #e2e8f0;
-      word-break: break-all;
-      transition: filter 0.4s ease;
-    }
-
-    .text-blur {
-      filter: blur(7px);
+      font-weight: 600;
+      filter: blur(6px);
       user-select: none;
-      pointer-events: none;
+      transition: filter 0.5s ease;
     }
 
-    .status-pill {
-      font-size: 10px;
-      font-weight: 700;
+    .item-value.unlocked {
+      filter: blur(0);
+      user-select: auto;
+      color: #e2e8f0;
+    }
+
+    .mini-lock {
+      font-size: 11px;
+      font-weight: 600;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(239, 68, 68, 0.18);
-      color: #f87171;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
       white-space: nowrap;
     }
 
-    .status-pill.unlocked {
-      background: rgba(34, 197, 94, 0.2);
-      color: #4ade80;
-    }
-
-    /* Steps & Progress */
-    .steps-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 16px 0;
-    }
-
-    .step-item {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 8px 4px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #64748b;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .step-item.active {
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      border-color: rgba(99, 102, 241, 0.45);
-    }
-
-    .step-item.done {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.4);
-    }
-
-    /* Payment Panel */
-    .payment-panel {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: 18px;
-      padding: 16px;
-      margin-top: 12px;
-    }
-
-    .price-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .price-tag {
-      font-size: 26px;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-
-    .price-desc {
-      font-size: 12px;
-      color: #cbd5e1;
-      text-align: right;
-    }
-
-    .upi-box {
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .upi-id {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f1f5f9;
-      word-break: break-all;
-    }
-
-    .btn-upi {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+    .btn {
+      width: 100%;
       border: none;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 11px;
+      outline: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
       font-weight: 700;
+      color: #fff;
       cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      text-decoration: none;
     }
 
-    .btn-upi:active {
-      transform: scale(0.95);
-    }
-
-    /* File Upload */
-    .upload-label {
-      display: block;
-      margin-top: 12px;
-      border: 1.5px dashed rgba(148, 163, 184, 0.45);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.4);
-      transition: border-color 0.2s;
-    }
-
-    .upload-label:hover {
-      border-color: #38bdf8;
-    }
-
-    .upload-label input {
-      display: none;
-    }
-
-    .file-name {
-      font-size: 11px;
-      color: #4ade80;
-      margin-top: 6px;
-      text-align: center;
-      min-height: 15px;
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-primary {
-      width: 100%;
-      margin-top: 10px;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #10b981, #059669);
-      cursor: pointer;
-      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.55);
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      background: linear-gradient(135deg, var(--primary), #5b3df5);
+      box-shadow: 0 10px 28px rgba(124, 92, 255, 0.35);
     }
 
-    .btn-primary:active {
-      transform: scale(0.97);
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.28);
     }
 
-    .btn-download {
-      display: inline-block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      margin-top: 12px;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #020617;
-      background: linear-gradient(135deg, #38bdf8, #4ade80);
+    .btn-warning {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.28);
+      color: #111827;
     }
 
-    .btn-wa-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: #4ade80;
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
       font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .step-title {
+      font-size: 15px;
       font-weight: 700;
+    }
+
+    .price-pill {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .upi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .upi-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .upi-id {
+      font-size: 13.5px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .upi-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      border: none;
+      background: rgba(124, 92, 255, 0.22);
+      color: #ddd6fe;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .app-chip {
       text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .upload-zone {
+      display: block;
+      border: 1.5px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--primary);
+      background: rgba(124, 92, 255, 0.07);
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .upload-name {
+      font-size: 12.5px;
+      color: #93c5fd;
+      margin-top: 6px;
+      word-break: break-all;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      color: #f8fafc;
-      padding: 10px 16px;
-      border-radius: 99px;
-      font-size: 12px;
+      transform: translateX(-50%) translateY(20px);
+      background: #181824;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 999;
-      white-space: nowrap;
+      transition: all 0.25s ease;
+      z-index: 99;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
     .toast.show {
       opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #12121a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 18px;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
   </style>
 </head>
 <body>
-
   <div class="container">
-    <div class="header">
-      <div class="title">Instant File Unlock</div>
-      <div class="badge" id="mainBadge">🔒 Locked</div>
-    </div>
-
-    <!-- Image Preview -->
-    <div class="preview-card" oncontextmenu="return false;">
-      <img id="targetImage" src="sensi.jpg" alt="Locked Preview" class="preview-img blurred" />
-      <div class="lock-overlay" id="lockOverlay">
-        <div class="lock-icon">🔒</div>
-        <h3>99% Preview Hidden</h3>
-        <p>Complete payment to unlock & download</p>
+    <!-- Main Product Card -->
+    <div class="card">
+      <div class="profile-top">
+        <span class="badge">Premium File</span>
+        <span class="status-dot">Instant Access</span>
       </div>
-    </div>
 
-    <!-- Locked WhatsApp Number -->
-    <div class="info-box">
-      <div>
-        <div class="info-label">WhatsApp Number</div>
-        <div class="info-value text-blur" id="waNumber">+91 98765 43210</div>
-      </div>
-      <span class="status-pill" id="waNumPill">Hidden</span>
-    </div>
-
-    <!-- Locked WhatsApp Group Link -->
-    <div class="info-box">
-      <div>
-        <div class="info-label">WhatsApp Group Link</div>
-        <div class="info-value text-blur" id="waGroup">
-          https://chat.whatsapp.com/YOUR_GROUP_LINK
-        </div>
-      </div>
-      <span class="status-pill" id="waGrpPill">Hidden</span>
-    </div>
-
-    <!-- Steps Indicator -->
-    <div class="steps-bar">
-      <div class="step-item active" id="stepInd1">1. Pay ₹29</div>
-      <div class="step-item" id="stepInd2">2. GST ₹11</div>
-      <div class="step-item" id="stepInd3">3. Download</div>
-    </div>
-
-    <!-- STEP 1: ₹29 Payment -->
-    <div class="payment-panel" id="step1Panel">
-      <div class="price-row">
-        <div class="price-tag">₹29</div>
-        <div class="price-desc">
-          <strong>Unlock Price</strong><br />
-          Click Copy to open UPI app
+      <!-- Blurred Image Preview (sensi.jpg) -->
+      <div class="preview-box" id="previewBox">
+        <img src="sensi.jpg" alt="File preview" id="productImage" />
+        <div class="preview-overlay">
+          <div class="lock-icon">🔒</div>
+          <div style="font-size:14px;font-weight:700;">Preview Locked (99% Blur)</div>
+          <div style="font-size:12px;color:#cbd5e1;">Unlock to view & download the original file</div>
         </div>
       </div>
 
-      <div class="upi-box">
-        <span class="upi-id">letsttry118@okicici</span>
-        <button class="btn-upi" onclick="copyAndPay('letsttry118@okicici', 29)">Copy & Pay</button>
+      <h1 class="title">Click Here to Download</h1>
+      <p class="subtitle">
+        Unlock karne par aapko full HD file, direct WhatsApp contact number aur private WhatsApp group link mil jayega.
+      </p>
+
+      <!-- Blurred WhatsApp Number & Group Link -->
+      <div class="locked-items">
+        <div class="item-row">
+          <div>
+            <div class="item-label">WhatsApp Number</div>
+            <div class="item-value" id="waNumber">+91 60020 94188</div>
+          </div>
+          <span class="mini-lock" id="waLock">Locked</span>
+        </div>
+
+        <div class="item-row">
+          <div>
+            <div class="item-label">WhatsApp Group Link</div>
+            <div class="item-value" id="waGroup">https://chat.whatsapp.com/XXXXXXXXX</div>
+          </div>
+          <span class="mini-lock" id="groupLock">Locked</span>
+        </div>
       </div>
 
-      <div class="upi-box">
-        <span class="upi-id">Q855010294@ybl</span>
-        <button class="btn-upi" onclick="copyAndPay('Q855010294@ybl', 29)">Copy & Pay</button>
+      <!-- Initial CTA -->
+      <button class="btn btn-primary" id="startUnlockBtn" onclick="openPaymentStep1()">
+        Unlock Now for ₹29
+      </button>
+
+      <!-- Unlocked Download CTA -->
+      <div id="unlockedActions" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <a href="sensi.jpg" download="download-file.jpg" class="btn btn-success">
+          Download Full File
+        </a>
+        <a href="https://chat.whatsapp.com/XXXXXXXXX" target="_blank" class="btn btn-outline">
+          Join WhatsApp Group
+        </a>
+      </div>
+    </div>
+
+    <!-- Step 1: ₹29 Payment Card (Hidden until button click) -->
+    <div class="card hidden" id="step1Card">
+      <div class="step-header">
+        <div class="step-title">Step 1: Complete Payment</div>
+        <span class="price-pill">₹29</span>
       </div>
 
-      <label class="upload-label">
-        📤 Upload ₹29 Payment Screenshot
-        <input type="file" id="ssStep1" accept="image/*" onchange="showFileName('ssStep1', 'fileName1')" />
+      <p class="subtitle" style="margin-bottom:12px;">
+        Kisi bhi UPI ID ko copy karein — payment options turant khul jayenge. Pay karne ke baad screenshot upload karein.
+      </p>
+
+      <div class="upi-list">
+        <div class="upi-box">
+          <div>
+            <div class="upi-id">letsttry118@okicici</div>
+            <div class="upi-tag">UPI ID 1 • ICICI</div>
+          </div>
+          <button class="copy-btn" onclick="copyAndOpenUPI('letsttry118@okicici', 29)">Copy & Pay</button>
+        </div>
+
+        <div class="upi-box">
+          <div>
+            <div class="upi-id">Q855010294@ybl</div>
+            <div class="upi-tag">UPI ID 2 • PhonePe / YBL</div>
+          </div>
+          <button class="copy-btn" onclick="copyAndOpenUPI('Q855010294@ybl', 29)">Copy & Pay</button>
+        </div>
+      </div>
+
+      <label class="upload-zone">
+        <input type="file" id="ssStep1" accept="image/*" onchange="handleFileSelect(this, 'ssName1', 'btnStep1Next')" />
+        <div style="font-size:13.5px;font-weight:600;">Upload ₹29 Payment Screenshot</div>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">JPG, PNG allowed</div>
+        <div class="upload-name" id="ssName1"></div>
       </label>
-      <div class="file-name" id="fileName1"></div>
 
-      <button class="btn-primary" onclick="verifyStep1()">Verify Payment & Continue</button>
+      <button class="btn btn-primary" id="btnStep1Next" onclick="completeStep1()" disabled style="opacity:0.55;">
+        Verify & Continue
+      </button>
     </div>
 
-    <!-- STEP 2: ₹11 GST Payment -->
-    <div class="payment-panel hidden" id="step2Panel">
-      <div class="price-row">
-        <div class="price-tag" style="color:#facc15;">₹11</div>
-        <div class="price-desc">
-          <strong>Extra GST Charge</strong><br />
-          Final step to show file
+    <!-- Step 2: ₹11 GST Card (ONLY visible after Step 1 screenshot upload) -->
+    <div class="card hidden" id="step2Card" style="border-color:rgba(245, 158, 11, 0.35);">
+      <div class="step-header">
+        <div class="step-title">Step 2: GST Charge Required</div>
+        <span class="price-pill" style="background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.35);">₹11 GST</span>
+      </div>
+
+      <p class="subtitle" style="margin-bottom:12px;">
+        ₹29 screenshot mil gaya hai. File unlock karne ke liye <strong>₹11 extra GST</strong> pay karke uska screenshot upload karein.
+      </p>
+
+      <div class="upi-list">
+        <div class="upi-box">
+          <div>
+            <div class="upi-id">letsttry118@okicici</div>
+            <div class="upi-tag">Pay ₹11 GST</div>
+          </div>
+          <button class="copy-btn" onclick="copyAndOpenUPI('letsttry118@okicici', 11)">Copy & Pay</button>
+        </div>
+
+        <div class="upi-box">
+          <div>
+            <div class="upi-id">Q855010294@ybl</div>
+            <div class="upi-tag">Pay ₹11 GST</div>
+          </div>
+          <button class="copy-btn" onclick="copyAndOpenUPI('Q855010294@ybl', 11)">Copy & Pay</button>
         </div>
       </div>
 
-      <div class="upi-box">
-        <span class="upi-id">letsttry118@okicici</span>
-        <button class="btn-upi" onclick="copyAndPay('letsttry118@okicici', 11)">Copy & Pay</button>
-      </div>
-
-      <div class="upi-box">
-        <span class="upi-id">Q855010294@ybl</span>
-        <button class="btn-upi" onclick="copyAndPay('Q855010294@ybl', 11)">Copy & Pay</button>
-      </div>
-
-      <label class="upload-label">
-        📤 Upload ₹11 GST Screenshot
-        <input type="file" id="ssStep2" accept="image/*" onchange="showFileName('ssStep2', 'fileName2')" />
+      <label class="upload-zone">
+        <input type="file" id="ssStep2" accept="image/*" onchange="handleFileSelect(this, 'ssName2', 'btnStep2Unlock')" />
+        <div style="font-size:13.5px;font-weight:600;">Upload ₹11 GST Screenshot</div>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">JPG, PNG allowed</div>
+        <div class="upload-name" id="ssName2"></div>
       </label>
-      <div class="file-name" id="fileName2"></div>
 
-      <button class="btn-primary" onclick="verifyStep2()">Submit GST & Unlock File</button>
+      <button class="btn btn-warning" id="btnStep2Unlock" onclick="unlockAllContent()" disabled style="opacity:0.55;">
+        Unlock File Now
+      </button>
     </div>
 
-    <!-- STEP 3: Unlocked Download -->
-    <div class="payment-panel hidden" id="step3Panel" style="border-color: rgba(34,197,94,0.45); text-align:center;">
-      <h3 style="color:#4ade80; margin-bottom:6px;">Payment Verified!</h3>
-      <p style="font-size:12px; color:#cbd5e1;">Your file, WhatsApp number, and group link are now unlocked.</p>
-      <a href="sensi.jpg" download class="btn-download">Click here to download</a>
-      <a href="https://chat.whatsapp.com/YOUR_GROUP_LINK" target="_blank" class="btn-wa-link">Join WhatsApp Group →</a>
+    <div class="footer-note">Secure Digital Delivery • Instant Browser Unlock</div>
+  </div>
+
+  <!-- UPI App Selector Modal -->
+  <div class="modal-backdrop hidden" id="upiModal" onclick="if(event.target===this) closeUpiModal()">
+    <div class="modal">
+      <div class="step-header">
+        <div class="step-title">UPI ID Copied! Choose App</div>
+        <button class="copy-btn" onclick="closeUpiModal()">Close</button>
+      </div>
+      <p class="subtitle" style="margin-bottom:14px;">
+        Copied: <strong id="copiedUpiText" style="color:#fff;"></strong> — Amount: <strong id="copiedAmountText" style="color:#86efac;"></strong>
+      </p>
+      <div class="apps-grid">
+        <a id="linkGeneric" class="app-chip" href="#">Any UPI</a>
+        <a id="linkGpay" class="app-chip" href="#">GPay</a>
+        <a id="linkPhonepe" class="app-chip" href="#">PhonePe</a>
+      </div>
+      <a id="linkPaytm" class="btn btn-primary" href="#">Open UPI Payment App</a>
     </div>
   </div>
 
-  <div class="toast" id="toast">UPI ID copied! Opening payment app...</div>
+  <div class="toast" id="toast">UPI ID copied!</div>
 
   <script>
+    const BASE_AMOUNT = 29;
+    const GST_AMOUNT = 11; // Agar ₹19 karna ho to yahaan 19 likh dein
+
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2600);
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function copyAndPay(upiId, amount) {
+    function openPaymentStep1() {
+      const step1 = document.getElementById('step1Card');
+      step1.classList.remove('hidden');
+      step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyAndOpenUPI(upiId, amount) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(upiId).catch(() => {});
       } else {
-        const temp = document.createElement('input');
+        const temp = document.createElement('textarea');
         temp.value = upiId;
         document.body.appendChild(temp);
         temp.select();
@@ -505,71 +624,68 @@
         document.body.removeChild(temp);
       }
 
-      showToast(`Copied ${upiId} • Opening UPI (₹${amount})`);
+      showToast('UPI ID copied! Payment apps open ho rahe hain...');
 
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Premium File')}&am=${amount}&cu=INR&tn=${encodeURIComponent('File Unlock Payment')}`;
-      setTimeout(() => {
-        window.location.href = upiUrl;
-      }, 350);
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Digital Access')}&am=${amount}&cu=INR`;
+
+      document.getElementById('copiedUpiText').textContent = upiId;
+      document.getElementById('copiedAmountText').textContent = '₹' + amount;
+      document.getElementById('linkGeneric').href = upiUrl;
+      document.getElementById('linkGpay').href = upiUrl;
+      document.getElementById('linkPhonepe').href = upiUrl;
+      document.getElementById('linkPaytm').href = upiUrl;
+
+      document.getElementById('upiModal').classList.remove('hidden');
     }
 
-    function showFileName(inputId, labelId) {
-      const input = document.getElementById(inputId);
+    function closeUpiModal() {
+      document.getElementById('upiModal').classList.add('hidden');
+    }
+
+    function handleFileSelect(input, labelId, btnId) {
       const label = document.getElementById(labelId);
-      if (input.files && input.files.length > 0) {
+      const btn = document.getElementById(btnId);
+      if (input.files && input.files[0]) {
         label.textContent = 'Selected: ' + input.files[0].name;
-      } else {
-        label.textContent = '';
+        btn.disabled = false;
+        btn.style.opacity = '1';
       }
     }
 
-    function verifyStep1() {
+    function completeStep1() {
       const file = document.getElementById('ssStep1').files[0];
       if (!file) {
-        showToast('Please upload the ₹29 payment screenshot first!');
+        showToast('Pehle ₹29 ka screenshot upload karein');
         return;
       }
-
-      document.getElementById('step1Panel').classList.add('hidden');
-      document.getElementById('step2Panel').classList.remove('hidden');
-
-      document.getElementById('stepInd1').classList.remove('active');
-      document.getElementById('stepInd1').classList.add('done');
-      document.getElementById('stepInd2').classList.add('active');
-
-      showToast('₹29 screenshot uploaded! Complete ₹11 GST to unlock.');
+      document.getElementById('step1Card').classList.add('hidden');
+      const step2 = document.getElementById('step2Card');
+      step2.classList.remove('hidden');
+      step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Step 1 done! Ab ₹' + GST_AMOUNT + ' GST pay karein.');
     }
 
-    function verifyStep2() {
+    function unlockAllContent() {
       const file = document.getElementById('ssStep2').files[0];
       if (!file) {
-        showToast('Please upload the ₹11 GST screenshot first!');
+        showToast('Pehle ₹' + GST_AMOUNT + ' GST ka screenshot upload karein');
         return;
       }
 
-      // Unblur Image & Info
-      document.getElementById('targetImage').classList.remove('blurred');
-      document.getElementById('lockOverlay').style.opacity = '0';
-      document.getElementById('lockOverlay').style.pointerEvents = 'none';
+      document.getElementById('step2Card').classList.add('hidden');
+      document.getElementById('startUnlockBtn').classList.add('hidden');
+      document.getElementById('previewBox').classList.add('unlocked');
 
-      document.getElementById('waNumber').classList.remove('text-blur');
-      document.getElementById('waGroup').classList.remove('text-blur');
+      document.getElementById('waNumber').classList.add('unlocked');
+      document.getElementById('waGroup').classList.add('unlocked');
+      document.getElementById('waLock').textContent = 'Unlocked';
+      document.getElementById('groupLock').textContent = 'Unlocked';
+      document.getElementById('waLock').style.color = '#86efac';
+      document.getElementById('groupLock').style.color = '#86efac';
 
-      document.getElementById('waNumPill').textContent = 'Unlocked';
-      document.getElementById('waNumPill').classList.add('unlocked');
-      document.getElementById('waGrpPill').textContent = 'Unlocked';
-      document.getElementById('waGrpPill').classList.add('unlocked');
-
-      document.getElementById('mainBadge').textContent = '✓ Unlocked';
-
-      document.getElementById('step2Panel').classList.add('hidden');
-      document.getElementById('step3Panel').classList.remove('hidden');
-
-      document.getElementById('stepInd2').classList.remove('active');
-      document.getElementById('stepInd2').classList.add('done');
-      document.getElementById('stepInd3').classList.add('done');
-
-      showToast('File unlocked! Click to download.');
+      document.getElementById('unlockedActions').classList.remove('hidden');
+      showToast('File successfully unlocked!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
 </body>
